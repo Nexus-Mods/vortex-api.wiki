@@ -21,9 +21,10 @@ function init(context) {
 exports.default = init;
 ```
 
-Not much new here. We use registerMainPage to add a whole page, which will show up as a tab on the main navbar. _filter_ is the icon we use, _API_ the label.  
+Not much new here. We use [registerMainPage](https://nexus-mods.github.io/vortex-api/globals.html#registermainpage) to add a whole page, which will show up as a tab on the main navbar.
+_filter_ is the name of a predefined icon we use, _API_ the label.  
 _APIView_ is a custom react component that will be doing the rendering (see below).  
-_group: 'support'_ specifies where on the navbar (if at all) the button will show up. The navbar is split into groups, from top to bottom they are 'dashboard', 'global', 'per-game' and 'support'.  
+_group: 'support'_ specifies where on the navbar (if at all) the button will show up. The navbar is split into [groups](https://nexus-mods.github.io/vortex-api/interfaces/imainpageoptions.html#group), from top to bottom they are 'dashboard', 'global', 'per-game' and 'support'.  
 _props_ specifies parameters that get passed to the react component, in this case we pass in the api so the component can do something with it.
 (This isn't actually necessary as you will see later but this example is pretty contrived anyway).
 
@@ -91,7 +92,7 @@ So React generates a bunch of divs and a list for us, that just leaves one last 
 If you have been working with javascript before this is hopefully not too strange:
 _Object.keys(api)_ retrieves a list of all the attributes in the api object. Since that object contains only functions, this is a list of the functions the api exposes.  
 _list.map()_ passes each element of a list through a function and generates a new list from its return values (the resulting list has the same length as the original).
-_(args) => {}_ is the modern lambda syntax in javascript, so it defines an anonymous function for map to call.
+_(args) => {}_ is the modern lambda syntax in javascript, so it defines an anonymous function for _map_ to call.
 
 So what this line does is take all the function names from the api and generate a "ListGroupItem" (aka "li") for each.
 
