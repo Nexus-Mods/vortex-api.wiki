@@ -49,10 +49,12 @@ Usually you do not have to care about this, just don't try to be smart with the 
 
 ## The _context_ object
 
+Reference: https://nexus-mods.github.io/vortex-api/interfaces/iextensioncontext.html
+
 The context object is your window into Vortex and you will be using it a lot.
 During the init call however it is a bit magical and you should know about this:
 When you call a function on context during the init function that call is deferred until later, it has no immediate effect. It doesn't even fail if the function you call doesn't exist.
-Also you can _add_ arbitrary functions to context, which allows other Extensions to augment yours (We will have an example in a later tutorial).
+Also you can _add_ arbitrary functions to context, which allows other extensions to augment yours (We will have an example in a later tutorial).
 
 Since all calls to context are deferred you don't even have to care about the order in which extensions get loaded, your extension can build on another one and even if yours is loaded first it will still work. Magic.
 
@@ -85,6 +87,6 @@ This function is called once Vortex is fully started and only if your extension 
 
 ### api
 
-This object contains functions you can use to get or change data in vortex and to connect with other parts of it (including extensions). You will probably be using this _a lot_ and it's safe to pass it around as a function parameter, save a reference, bind it to a function, ...
+Reference: https://nexus-mods.github.io/vortex-api/interfaces/iextensionapi.html
 
-See the API reference for more on _context.api_.
+This object contains functions you can use to get or change data in vortex and to connect with other parts of it (including extensions). You will probably be using this _a lot_ and it's the part of _context_ you care about after the init call. It's safe to pass api around as a function parameter, save a reference, bind it to a function, ...
