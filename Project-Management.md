@@ -64,7 +64,7 @@ tsconfig.json is the configuration for the typescript compiler. There is no need
 ### webpack.config.js
 
 ```
-let webpack = require('vortex-api').webpack.default;
+const webpack = require('vortex-api').webpack.default;
 
 module.exports = webpack('sample-extension', __dirname);
 ```
@@ -97,5 +97,42 @@ The source of your extension. You can of course use as many files as you like no
 
 Initially run `yarn install` (or `npm install`) once to install dependencies.
 Then run `yarn build` (or `npm run build`) to "compile" your project. When everything works you now have an _info.json_ and _index.js_ inside _dist/_.
+
 The contents of info.json gets generated from package.json so check it once and fix package.json (description, version, author, ...) if anything is wrong. index.js contains the code of your extension and all (non-external) dependencies in one large file.
+
 The contents of _dist/_ is all you distribute to users.
+
+## Special Cases
+
+### Native Modules
+
+Sometimes it may be necessary or preferable to implement some functionality in C or C++, especially when it's very performance critical or needs to access low-level access.
+In this case our advice is to implement (and test) that functionality in a separate node module, completely independent of your extension, then import it as a dependency to your extension in package.json.
+
+Unfortunately you're not done at that point. Webpack will try and fail to import your native module (the file with the .node extension, which is essentially a dll) into the index.js file, which obviously won't work.
+To stop that you need to rewrite your webpack.config.js to something like this:
+```
+const webpack = require('vortex-api').webpack.default;
+
+const config = webpack('sample-extension', __dirname);
+config.externals['native-module'] = 'native-module';
+module.exports = config;
+```
+Adding a module to externals tells webpack to not include it in index.js. Don't forget you now need to include that module with your extension.
+
+Finally you need to change how your native module is compiled when included in your extension. See, when you build your native module as a separate module it was built for node, which is sensible for testing.
+But while electron is built on node and is api compatible, it's not binary compatible, meaning your native module can't be loaded as is in Vortex, you will get a cryptic error message.
+
+To solve that you need another file to your extension build environment alongside package.json:
+
+#### .npmrc
+
+```
+disturl=https://atom.io/download/electron
+target=2.0.0
+runtime=electron
+arch=x64
+target_arch=x64
+```
+
+This tells npm/yarn that any native module that is compiled during _yarn install_ should be built for electron v2.0.x (obviously you need to update target if Vortex is built against a newer major electron version).
