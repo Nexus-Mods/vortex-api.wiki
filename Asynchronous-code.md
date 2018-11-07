@@ -118,3 +118,8 @@ This example may be more code, but it's also a lot clearer. We explicitly state 
 The primary problem with this syntax is simply that it may be too familiar, it may be less obvious that things are run asynchronously.
 Also, it may be too easy to forget the "await" which would cause the asynchronous function to be called but not be awaited and - most of all - you wouldn't be able to catch its errors meaning (in the context of vortex) any exception thrown from it will crash the application.
 Finally, since the async/await code is translated to promises, stack traces produced by this code can be very hard to read.
+
+# Conclusion
+
+This page is of course just a summary of the syntaxes, if you want further information the internet is full of it.
+The take-away is: Vortex uses Promises throughout and occasionally callbacks where "generic" apis are involved (e.g. events) but extensions are welcome to use async/await internally.
