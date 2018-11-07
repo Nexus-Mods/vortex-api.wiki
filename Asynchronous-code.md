@@ -1,7 +1,12 @@
 # Introduction
 
 One pattern you can't really avoid developing Javascript for Desktop is asynchronous code, Vortex is full of it and writing an extensions you're bound to encounter it as well.
-It means that you start a long-running operation and can do other things while that operation is being processed. Async is a high-level concept, it doesn't say anything about _how_ the long-running operation is processed in parallel - could be multi-threading, could be a worker-process doing the work but most of the time it's non-blocking I/O operations where the OS takes care of running the operation and signals user code when it's done.
+
+It means that you start a long-running operation and can do other things while that operation is being processed. This allows the UI to remain usable while files are being copied or network requests are being made.
+
+Async is a high-level concept, it doesn't say anything about _how_ the long-running operation is processed in parallel - could be multi-threading, could be a worker-process doing the work but most of the time it's non-blocking I/O operations where the OS takes care of running the operation and signals user code when it's done.
+
+You can even have a synchronous function and just "mark" it as asynchronous so that calling code has to be written accordingly. This way if at any point you decide your function is too slow to be run synchronously you can rewrite it without having to change all callers.
 
 # Implementation
 
