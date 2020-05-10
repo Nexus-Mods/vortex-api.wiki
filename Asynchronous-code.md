@@ -77,7 +77,7 @@ Therefore it's very important to handle all rejected promises.
 ## async/await
 
 The most modern and legible syntax is async/await. The main reason this isn't used throughout Vortex is because it only became available halfway through development and also because it may be worse performance-wise.
-If you start a new project (an exception) my advice would be to go with this.
+If you start a new project (an extension) my advice would be to go with this.
 
 ``` Javascript
 async function exampleRead() {
@@ -92,7 +92,7 @@ async function exampleRead() {
   try {
     await fs.writeFile('output.txt', data);
   } catch(err) {
-    console.error('read or write failed', err);
+    console.error('write failed', err);
   });
 }
 
@@ -109,7 +109,7 @@ Look at "exampleRead" first. As you can see the code looks very much as if it wa
 Under the hood, everything is turned into a promise chain, but it essentially works like you would expect a synchronous function to work. Error handling is intuitive because, again, the function is processed in the sequence it's written, promise rejections are turned into exceptions you can catch.
 And most noteworthy: you can return at any point.
 
-However, since everything now runs in sequence, what's the point of it being asynchronous code? That's where the Promise.all() call comes in. Essentially you now tell javascript which functions to run in parallel. You may be confused about the use of "Promise" but again, async/await is just syntactic sugar built on top of Promises.
+However, since everything in exampleRead now runs in sequence, what's the point of it being asynchronous code? That's where the Promise.all() call comes in. Essentially you now tell javascript which functions to run in parallel. You may be confused about the use of "Promise" but again, async/await is just syntactic sugar built on top of Promises.
 
 This example may be more code, but it's also a lot clearer. We explicitly state which functionality runs in parallel so there is no confusion as to why "doing other things" is printed out of order to the rest of the code.
 
