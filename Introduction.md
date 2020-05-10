@@ -17,7 +17,7 @@ info.json
 ```
 
 This should be fairly self-explanatory, it's a file containing meta information about your extension.
-At this time this information is solely used to display to the user but in the future we intend to implement some more sophisticated extension management like a browser for extensions and automatic updates. Therefore please make sure you set proper values.
+This information is displayed to the user when they look for available or installed extensions.
 
 The version has to follow semantic versioning.
 From here on out examples will only contain the javascript code, not this json file, but a complete extension does still need one.
