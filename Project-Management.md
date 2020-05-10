@@ -21,18 +21,18 @@ The following describes a sample extension that can be found at https://github.c
   "author": "Your name here",
   "license": "GPL-3.0",
   "devDependencies": {
-    "ts-loader": "2.3.4",
+    "ts-loader": "5.3.3",
     "vortex-api": "Nexus-Mods/vortex-api",
-    "webpack": "^3.1.0"
+    "webpack": "^4.29.6"
   }
 }
 ```
 
 If you've ever developed in Node.js you already know this. package.json contains meta information about a project, most notably scripts that are used to build it and dependencies, that is: foreign libraries required for your project.
 If you follow the structure we use for all our extensions  you will always need at least the three packages referenced above:
-* vortex-api contains the api your extension communicates with vortex through. You don't actually need it as your extension will always be loaded by vortex and vortex provides its api to extensions directly. But having this module gives you proper syntax highlighting and code completion in IDEs (we use [Visual Studio Code](https://code.visualstudio.com/)) and it will help testing your extension outside vortex if you like.
-* webpack will turn your project, no matter how many files and modules it consists of into one single .js file so it can be easily distributed
-* ts-loader is an extension for webpack allowing you to use typescript directly without another build step.
+* vortex-api contains the api your extension communicates with vortex through. You don't actually need it as your extension will always be loaded by vortex and vortex provides its api to extensions directly. Having this module gives you proper syntax highlighting and code completion in IDEs (we use [Visual Studio Code](https://code.visualstudio.com/)) and it will help with testing your extension outside vortex if you like.
+* webpack will turn your project - no matter how many files and modules it consists of - into one single .js file so it can be easily distributed
+* ts-loader is an extension for webpack allowing you to use typescript as an input.
 
 ### tsconfig.json
 
@@ -59,19 +59,19 @@ If you follow the structure we use for all our extensions  you will always need 
 }
 ```
 
-tsconfig.json is the configuration for the typescript compiler. There is no need to customise anything unless you know what you're doing.
+tsconfig.json is the configuration for the typescript compiler (also used by ts-loader). There is no need to customize anything unless you know what you're doing.
 
 ### webpack.config.js
 
 ```
-const webpack = require('vortex-api').webpack.default;
+const webpack = require('vortex-api/bin/webpack').default;
 
-module.exports = webpack('sample-extension', __dirname);
+module.exports = webpack('sample-extension', __dirname, 4);
 ```
 
-This is the configuration file for webpack. Usually these configurations are much more complicated but the vortex api includes a function to generate a standardised configuration file.
-The only thing you need to customise here is the name of the extension (here: sample-extension).
-If you know your way around webpack you can of course write your own configuration but please make sure you define modules that vortex ships with as extern so they don't get loaded twice (best case scenario your extension is unnecessarily large, worst case the module will cause exception if the two instances aren't compatible).
+This is the configuration file for webpack. Usually these configurations are much more complicated but the vortex api includes a function to generate a standardized configuration file.
+The only thing you need to customize here is the name of the extension (here: sample-extension).
+If you know your way around webpack you can of course write your own configuration but please make sure you define modules that vortex ships with as extern so they don't get loaded twice (best case scenario your extension is unnecessarily large, worst case the module will cause conflicts if the two instances aren't compatible).
 
 ### src/index.ts
 
@@ -106,22 +106,22 @@ The contents of _dist/_ is all you distribute to users.
 
 ### Native Modules
 
-Sometimes it may be necessary or preferable to implement some functionality in C or C++, especially when it's very performance critical or needs to access low-level access.
+Sometimes it may be necessary or preferable to implement some functionality in C or C++, especially when it's very performance critical or needs to access low-level system functionality.
 In this case our advice is to implement (and test) that functionality in a separate node module, completely independent of your extension, then import it as a dependency to your extension in package.json.
 
 Unfortunately you're not done at that point. Webpack will try and fail to import your native module (the file with the .node extension, which is essentially a dll) into the index.js file, which obviously won't work.
 To stop that you need to rewrite your webpack.config.js to something like this:
 ```
-const webpack = require('vortex-api').webpack.default;
+const webpack = require('vortex-api/bin/webpack').default;
 
-const config = webpack('sample-extension', __dirname);
+const config = webpack('sample-extension', __dirname, 4);
 config.externals['native-module'] = 'native-module';
 module.exports = config;
 ```
 Adding a module to externals tells webpack to not include it in index.js. Don't forget you now need to include that module with your extension.
 
 Finally you need to change how your native module is compiled when included in your extension. See, when you build your native module as a separate module it was built for node, which is sensible for testing.
-But while electron is built on node and is api compatible, it's not binary compatible, meaning your native module can't be loaded as is in Vortex, you will get a cryptic error message.
+But while electron is built upon node and is api compatible, it's not binary compatible. This means your native module has to be build specifically for the (major) electron version used in Vortex, otherwise you will get a cryptic error message.
 
 To solve that you need another file to your extension build environment alongside package.json:
 
@@ -129,10 +129,13 @@ To solve that you need another file to your extension build environment alongsid
 
 ```
 disturl=https://atom.io/download/electron
-target=2.0.0
+target=8.2.0
 runtime=electron
 arch=x64
 target_arch=x64
 ```
 
-This tells npm/yarn that any native module that is compiled during _yarn install_ should be built for electron v2.0.x (obviously you need to update target if Vortex is built against a newer major electron version).
+This tells npm/yarn that any native module that is compiled during _yarn install_ should be built for electron v8.2.x (obviously you need to update target if Vortex is built against a newer major electron version).
+
+Usually electron versions are binary compatible between minor releases so all 8.x.x should be able to load the same modules.
+Vortex will not update to a different major version of electron with a patch release, so for example all Vortex 1.2.x releases will build on electron 8.x.x.
