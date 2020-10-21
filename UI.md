@@ -21,7 +21,7 @@ function init(context) {
 exports.default = init;
 ```
 
-Not much new here. We use [registerMainPage](https://nexus-mods.github.io/vortex-api/globals.html#registermainpage) to add a whole page, which will show up as a tab on the main navbar.
+Not much is new here. We use [registerMainPage](https://nexus-mods.github.io/vortex-api/globals.html#registermainpage) to add a whole page, which will show up as a tab on the main navbar.
 _filter_ is the name of a predefined icon we use, _API_ the label.  
 _APIView_ is a custom react component that will be doing the rendering (see below).  
 _group: 'support'_ specifies where on the navbar (if at all) the button will show up. The navbar is split into [groups](https://nexus-mods.github.io/vortex-api/interfaces/imainpageoptions.html#group), from top to bottom they are 'dashboard', 'global', 'per-game' and 'support'.  
