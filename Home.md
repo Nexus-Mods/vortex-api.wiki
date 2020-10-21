@@ -9,4 +9,4 @@ Language
 
 API Reference
 * https://nexus-mods.github.io/vortex-api/
-[[API|api/README.md]]
+
